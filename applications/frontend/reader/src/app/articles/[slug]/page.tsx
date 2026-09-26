@@ -7,15 +7,11 @@ import {
 } from "@/actions/article";
 import { incrementViewCount } from "@/actions/view";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
-
-export function generateStaticParams(): { slug: string }[] {
-  return [];
-}
 
 export default async function ArticleDetailPage(props: Props) {
   const params = await props.params;

@@ -1,16 +1,19 @@
 import { describe, expect, it, vi } from "vitest";
 import { pageViewSchema } from "@shared/domains/analytics/page-view";
 import { engagementRecordSchema } from "@shared/domains/analytics/engagement";
+import { searchRecordSchema } from "@shared/domains/analytics/search-record";
 
-const { searchPageViews, searchEngagement } = vi.hoisted(() => ({
+const { searchPageViews, searchEngagement, searchRecords } = vi.hoisted(() => ({
   searchPageViews: vi.fn(),
   searchEngagement: vi.fn(),
+  searchRecords: vi.fn(),
 }));
 
 vi.mock("@/providers/infrastructure/analytics", () => ({
   AdminAnalyticsRepositoryProvider: {
     pageView: { search: searchPageViews },
     engagementRecord: { search: searchEngagement },
+    searchRecord: { search: searchRecords },
   },
 }));
 
@@ -49,6 +52,17 @@ const engagement = (type: string, content: string) =>
     updatedAt: new Date(),
   });
 
+const searchRecord = (contentType: string | null) =>
+  searchRecordSchema.parse({
+    identifier: "01JMABCDEF0123456789ABCDE3",
+    dateKey: "2026-09-26",
+    keyword: "test",
+    resultCount: 1,
+    tags: null,
+    contentType,
+    createdAt: new Date(),
+  });
+
 describe("Article-only analytics loader", () => {
   it("現在・前期間の PV から記事以外を除外する", async () => {
     searchPageViews.mockReturnValue({
@@ -79,6 +93,34 @@ describe("Article-only analytics loader", () => {
       const records = await load("30d");
       expect(records).toHaveLength(1);
       expect(records[0].identifier.reference.type).toBe("article");
+    }
+  });
+
+  it("検索記録は記事指定と種別指定なしだけを扱う", async () => {
+    searchRecords.mockReturnValue({
+      unwrap: async () => [
+        searchRecord("article"),
+        searchRecord(null),
+        searchRecord("memo"),
+      ],
+    });
+
+    const {
+      loadCurrentSearchRecords,
+      loadPreviousSearchRecords,
+      loadZeroHitSearchRecords,
+    } = await import("@/actions/analytics/loader");
+
+    for (const load of [
+      loadCurrentSearchRecords,
+      loadPreviousSearchRecords,
+      loadZeroHitSearchRecords,
+    ]) {
+      const records = await load("30d");
+      expect(records.map((record) => record.contentType)).toEqual([
+        "article",
+        null,
+      ]);
     }
   });
 });

@@ -88,13 +88,23 @@ export const loadPreviousUniqueVisitors = cache(async (period: string) => {
 export const loadCurrentSearchRecords = cache(async (period: string) => {
   const dateRange = resolveDateRangeFromPeriod(period, resolveDateRange);
   const criteria = validateSearchRecordCriteria({ dateRange }).unwrap();
-  return searchAndUnwrap(AdminAnalyticsRepositoryProvider.searchRecord.search(criteria));
+  const records = await searchAndUnwrap(
+    AdminAnalyticsRepositoryProvider.searchRecord.search(criteria),
+  );
+  return records.filter(
+    (record) => record.contentType === null || record.contentType === "article",
+  );
 });
 
 export const loadPreviousSearchRecords = cache(async (period: string) => {
   const dateRange = resolveDateRangeFromPeriod(period, resolvePreviousDateRange);
   const criteria = validateSearchRecordCriteria({ dateRange }).unwrap();
-  return searchAndUnwrap(AdminAnalyticsRepositoryProvider.searchRecord.search(criteria));
+  const records = await searchAndUnwrap(
+    AdminAnalyticsRepositoryProvider.searchRecord.search(criteria),
+  );
+  return records.filter(
+    (record) => record.contentType === null || record.contentType === "article",
+  );
 });
 
 export const loadZeroHitSearchRecords = cache(async (period: string) => {
@@ -103,7 +113,12 @@ export const loadZeroHitSearchRecords = cache(async (period: string) => {
     dateRange,
     hasResults: false,
   }).unwrap();
-  return searchAndUnwrap(AdminAnalyticsRepositoryProvider.searchRecord.search(criteria));
+  const records = await searchAndUnwrap(
+    AdminAnalyticsRepositoryProvider.searchRecord.search(criteria),
+  );
+  return records.filter(
+    (record) => record.contentType === null || record.contentType === "article",
+  );
 });
 
 export const loadAllArticles = cache(async () => {

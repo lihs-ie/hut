@@ -2,10 +2,7 @@
  * @vitest-environment node
  */
 import { describe, it, expect, vi } from "vitest";
-import {
-  revalidate,
-  generateStaticParams,
-} from "../../../../src/app/articles/[slug]/page";
+import { dynamic } from "../../../../src/app/articles/[slug]/page";
 
 vi.mock("react", () => ({
   cache: <T extends (...args: unknown[]) => unknown>(fn: T) => fn,
@@ -34,20 +31,9 @@ vi.mock("@/actions/article", () => ({
 }));
 
 describe("/articles/[slug] page", () => {
-  describe("revalidate", () => {
-    it("revalidate が 3600 でexportされている", () => {
-      expect(revalidate).toBe(3600);
-    });
-  });
-
-  describe("generateStaticParams", () => {
-    it("generateStaticParams が関数としてexportされている", () => {
-      expect(typeof generateStaticParams).toBe("function");
-    });
-
-    it("ビルド時には記事の slug を取得しない", async () => {
-      const result = await generateStaticParams();
-      expect(result).toEqual([]);
+  describe("dynamic", () => {
+    it("記事詳細をリクエストごとにレンダリングする", () => {
+      expect(dynamic).toBe("force-dynamic");
     });
   });
 });

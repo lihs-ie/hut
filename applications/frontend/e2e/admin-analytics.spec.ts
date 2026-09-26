@@ -18,6 +18,9 @@ const getChartPanel = (page: Page, headingName: string) =>
 
 const expectChartVisible = async (page: Page, headingName: string) => {
   const panel = getChartPanel(page, headingName);
+  await panel
+    .getByRole("heading", { name: headingName })
+    .scrollIntoViewIfNeeded();
   const svg = panel.locator("svg.recharts-surface").first();
   await expect(svg).toBeVisible({ timeout: LOAD_TIMEOUT });
 };
@@ -217,8 +220,14 @@ test.describe("analytics dashboard", () => {
       await expectChartVisible(page, "PV推移");
     });
 
-    test("content type comparison chart is displayed", async ({ page }: { page: Page }) => {
-      await expectChartVisible(page, "コンテンツタイプ別PV");
+    test("unreleased content type comparison is not displayed", async ({
+      page,
+    }: {
+      page: Page;
+    }) => {
+      await expect(
+        page.getByRole("heading", { name: "コンテンツタイプ別PV" }),
+      ).toHaveCount(0);
     });
   });
 
@@ -413,7 +422,6 @@ test.describe("analytics dashboard", () => {
     test("charts with axis render cartesian grid and ticks", async ({ page }: { page: Page }) => {
       const chartHeadings = [
         "PV推移",
-        "コンテンツタイプ別PV",
         "リファラー分析",
         "スクロール深度分布",
         "検索回数推移",
@@ -435,10 +443,10 @@ test.describe("analytics dashboard", () => {
   test.describe("exact seed data values", () => {
     test("summary cards display exact values from seed data", async ({ page }: { page: Page }) => {
       const expectedCards = [
-        { title: "総PV", value: "38" },
+        { title: "総PV", value: "34" },
         { title: "ユニークビジター", value: "38" },
-        { title: "平均滞在時間", value: "2:16" },
-        { title: "検索数", value: "15" },
+        { title: "平均滞在時間", value: "2:34" },
+        { title: "検索数", value: "13" },
       ];
 
       for (const expected of expectedCards) {
@@ -464,24 +472,6 @@ test.describe("analytics dashboard", () => {
       }
     });
 
-    test("content type chart bar tooltips show correct values", async ({ page }: { page: Page }) => {
-      const panel = getChartPanel(page, "コンテンツタイプ別PV");
-      const firstBarTooltip = await hoverBarAndGetTooltipText(panel, 0);
-      expect(firstBarTooltip).toContain("34");
-
-      const secondBarTooltip = await hoverBarAndGetTooltipText(panel, 1);
-      expect(secondBarTooltip).toContain("4");
-    });
-
-    test("content type chart renders exactly two bars", async ({ page }: { page: Page }) => {
-      const panel = getChartPanel(page, "コンテンツタイプ別PV");
-      await ensureChartRendered(panel);
-      const bars = panel.locator(
-        "svg.recharts-surface .recharts-bar-rectangle",
-      );
-      await expect(bars).toHaveCount(2, { timeout: LOAD_TIMEOUT });
-    });
-
     test("referrer analysis chart renders four bars with correct values", async ({ page }: { page: Page }) => {
       const panel = getChartPanel(page, "リファラー分析");
       await ensureChartRendered(panel);
@@ -493,7 +483,7 @@ test.describe("analytics dashboard", () => {
       const barCount = await bars.count();
       expect(barCount).toBe(4);
 
-      const expectedValues = ["17", "16", "3", "2"];
+      const expectedValues = ["15", "14", "3", "2"];
       const tooltipValues: string[] = [];
 
       for (let index = 0; index < barCount; index++) {
@@ -520,7 +510,7 @@ test.describe("analytics dashboard", () => {
       const panel = getChartPanel(page, "スクロール深度分布");
       const tooltipText = await hoverBarAndGetTooltipText(panel, 3);
 
-      expect(tooltipText).toContain("7");
+      expect(tooltipText).toContain("4");
     });
 
     test("device ratio chart displays correct legend items", async ({ page }: { page: Page }) => {
@@ -575,7 +565,7 @@ test.describe("analytics dashboard", () => {
         timeout: LOAD_TIMEOUT,
       });
 
-      const expectedOrder = ["3:30", "2:03", "1:40", "1:23"];
+      const expectedOrder = ["3:30", "2:03", "1:40"];
       const actualCount = await valueElements.count();
       expect(actualCount).toBe(expectedOrder.length);
 
@@ -596,7 +586,7 @@ test.describe("analytics dashboard", () => {
         timeout: LOAD_TIMEOUT,
       });
 
-      const expectedOrder = ["18 PV", "9 PV", "7 PV", "4 PV"];
+      const expectedOrder = ["18 PV", "9 PV", "7 PV"];
       const actualCount = await valueElements.count();
       expect(actualCount).toBe(expectedOrder.length);
 
@@ -610,28 +600,29 @@ test.describe("analytics dashboard", () => {
   test.describe("chart tooltip interactions", () => {
     test("device ratio chart shows tooltip on sector hover", async ({ page }: { page: Page }) => {
       const panel = getChartPanel(page, "デバイス比率");
+      await panel
+        .getByRole("heading", { name: "デバイス比率" })
+        .scrollIntoViewIfNeeded();
+      const sectorPath = panel.locator(".recharts-pie-sector path").first();
+
+      await expect(sectorPath).toBeVisible({ timeout: LOAD_TIMEOUT });
 
       await expect(async () => {
-        const sectorPath = panel.locator(".recharts-pie-sector path").first();
-
         const position = await sectorPath.evaluate((element) => {
-          const path = element as SVGPathElement;
-          const length = path.getTotalLength();
-          const svgPoint = path.getPointAtLength(length * 0.1);
-          const ctm = path.getScreenCTM();
-          if (!ctm) {
-            throw new Error("getScreenCTM returned null");
-          }
-          const screenX = svgPoint.x * ctm.a + svgPoint.y * ctm.c + ctm.e;
-          const screenY = svgPoint.x * ctm.b + svgPoint.y * ctm.d + ctm.f;
           const rect = element.getBoundingClientRect();
-          return {
-            x: Math.round(screenX - rect.left),
-            y: Math.round(screenY - rect.top),
-          };
+          for (const y of [0.3, 0.4, 0.5, 0.6, 0.7]) {
+            for (const x of [0.3, 0.4, 0.5, 0.6, 0.7]) {
+              const screenX = rect.left + rect.width * x;
+              const screenY = rect.top + rect.height * y;
+              if (document.elementFromPoint(screenX, screenY) === element) {
+                return { x: screenX, y: screenY };
+              }
+            }
+          }
+          throw new Error("No visible point inside the chart sector");
         });
 
-        await sectorPath.hover({ force: true, position });
+        await page.mouse.move(position.x, position.y);
         await expect(panel.locator(".recharts-tooltip-wrapper")).toBeVisible();
       }).toPass({ timeout: LOAD_TIMEOUT });
     });
