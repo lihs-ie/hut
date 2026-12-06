@@ -1,0 +1,15 @@
+allowBuilds:
+  "@cloudflare-workers-hs/runtime@https://codeload.github.com/lihs-ie/cloudflare-workers-hs-runtime/tar.gz/6f062f338c0a8173043211726fb78c24f96abbf8": true
+  esbuild: true
+  sharp: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - '@cloudflare/workerd-darwin-64@1.20260915.1 || 1.20260916.1'
+  - '@cloudflare/workerd-darwin-arm64@1.20260915.1 || 1.20260916.1'
+  - '@cloudflare/workerd-linux-64@1.20260915.1 || 1.20260916.1'
+  - '@cloudflare/workerd-linux-arm64@1.20260915.1 || 1.20260916.1'
+  - '@cloudflare/workerd-windows-64@1.20260915.1 || 1.20260916.1'
+  - miniflare@5.20260915.0-alpha || 5.20260916.0-alpha
+  - workerd@1.20260915.1 || 1.20260916.1
+  - "wrangler@4.133.0"
