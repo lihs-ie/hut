@@ -29,7 +29,7 @@ jobs:
       - name: Set up pnpm
         uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
-          version: 12.4.2
+          version: 12.26.0
 
       - name: Set up Node.js
         uses: actions/setup-node@53b83947a5a98c8d113130e565377fae1a50d02f # v6
@@ -100,11 +100,11 @@ jobs:
 
       - name: Reject generated WASM stubs
         working-directory: ${{ env.MEDIA_DIRECTORY }}
-        run: corepack pnpm@12.4.2 run verify:generated-artifacts
+        run: corepack pnpm@12.26.0 run verify:generated-artifacts
 
       - name: Type-check Worker entrypoints
         working-directory: ${{ env.MEDIA_DIRECTORY }}
-        run: corepack pnpm@12.4.2 run type-check
+        run: corepack pnpm@12.26.0 run type-check
 
       - name: Run Docker and Wrangler feature tests
         run: applications/backend/media/test/feature/run.sh
@@ -233,14 +233,14 @@ jobs:
 
       - name: Dry-run all Media dev Workers
         working-directory: ${{ env.MEDIA_DIRECTORY }}
-        run: corepack pnpm@12.4.2 run dry-run:dev
+        run: corepack pnpm@12.26.0 run dry-run:dev
 
       - name: Apply forward-only D1 migrations
         working-directory: ${{ env.MEDIA_DIRECTORY }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_WORKER_DEPLOY_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: corepack pnpm@12.4.2 run d1:migrate:dev
+        run: corepack pnpm@12.26.0 run d1:migrate:dev
 
       - name: Prepare Worker secrets
         env:
@@ -288,7 +288,7 @@ jobs:
             local deployments
 
             deployments="$(
-              corepack pnpm@12.4.2 exec wrangler deployments list \
+              corepack pnpm@12.26.0 exec wrangler deployments list \
                 --config "${config}" \
                 --env dev \
                 --json 2>/dev/null || true
@@ -316,7 +316,7 @@ jobs:
                 continue
               fi
 
-              corepack pnpm@12.4.2 exec wrangler rollback \
+              corepack pnpm@12.26.0 exec wrangler rollback \
                 "${PREVIOUS_VERSIONS[$index]}" \
                 --config "${DEPLOYED_CONFIGS[$index]}" \
                 --env dev \
@@ -335,7 +335,7 @@ jobs:
             previous_version="$(current_version "${config}")"
 
             if [ -n "${secrets_file}" ]; then
-              corepack pnpm@12.4.2 exec wrangler deploy \
+              corepack pnpm@12.26.0 exec wrangler deploy \
                 --config "${config}" \
                 --env dev \
                 --strict \
@@ -343,7 +343,7 @@ jobs:
                 --x-auto-create=false \
                 --secrets-file "${secrets_file}"
             else
-              corepack pnpm@12.4.2 exec wrangler deploy \
+              corepack pnpm@12.26.0 exec wrangler deploy \
                 --config "${config}" \
                 --env dev \
                 --strict \
@@ -357,7 +357,7 @@ jobs:
 
           trap rollback_workers ERR
 
-          corepack pnpm@12.4.2 run verify:generated-artifacts
+          corepack pnpm@12.26.0 run verify:generated-artifacts
           deploy_worker runtime/media-inspection-worker/wrangler.jsonc
           deploy_worker runtime/media-reference-projection-worker/wrangler.jsonc
           deploy_worker \
@@ -367,7 +367,7 @@ jobs:
             runtime/media-api-worker/wrangler.jsonc \
             "${RUNNER_TEMP}/media-api-secrets.json"
 
-          corepack pnpm@12.4.2 exec wrangler d1 migrations list MEDIA_DATABASE \
+          corepack pnpm@12.26.0 exec wrangler d1 migrations list MEDIA_DATABASE \
             --remote \
             --config runtime/media-api-worker/wrangler.jsonc \
             --env dev \
@@ -375,7 +375,7 @@ jobs:
             --x-auto-create=false
 
           for config in runtime/*/wrangler.jsonc; do
-            corepack pnpm@12.4.2 exec wrangler deployments list \
+            corepack pnpm@12.26.0 exec wrangler deployments list \
               --config "${config}" \
               --env dev \
               --json \

@@ -110,7 +110,7 @@ function startWrangler(configPath, port, extraArguments = []) {
   const child = spawn(
     "corepack",
     [
-      "pnpm@12.4.2",
+      'pnpm@12.26.0',
       "exec",
       "wrangler",
       "dev",
