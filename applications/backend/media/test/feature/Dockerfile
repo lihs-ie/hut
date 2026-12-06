@@ -7,7 +7,7 @@ WORKDIR /workspace/applications/backend/media
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN corepack enable \
-    && corepack prepare pnpm@12.4.2 --activate \
+    && corepack prepare pnpm@12.26.0 --activate \
     && pnpm install --frozen-lockfile
 
 COPY tsconfig.json ./tsconfig.json
