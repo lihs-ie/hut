@@ -8,9 +8,8 @@ COPY shared/package.json ./shared/
 COPY reader/package.json ./reader/
 COPY admin/package.json ./admin/
 
-# pnpm-workspace.yaml references ../scripts which is outside the Docker context.
-# Override to exclude it; pnpm tolerates the extra importer in the lockfile.
-RUN printf 'packages:\n  - "shared"\n  - "reader"\n  - "admin"\n' > pnpm-workspace.yaml
+# The scripts workspace is outside this Docker context.
+RUN sed -i '/^  - "\.\.\/scripts"$/d' pnpm-workspace.yaml
 
 RUN pnpm install --frozen-lockfile
 
@@ -37,8 +36,7 @@ ENV IMAGE_REMOTE_PATTERNS=${IMAGE_REMOTE_PATTERNS}
 
 COPY . .
 
-# Restore workspace fix (COPY overwrites pnpm-workspace.yaml with original)
-RUN printf 'packages:\n  - "shared"\n  - "reader"\n  - "admin"\n' > pnpm-workspace.yaml
+COPY --from=deps /app/pnpm-workspace.yaml ./pnpm-workspace.yaml
 
 RUN find ${APP_NAME}/public -type l -delete 2>/dev/null; \
     cp -rn shared/public/. ${APP_NAME}/public/

@@ -1,0 +1,7 @@
+allowBuilds:
+  "@cloudflare-workers-hs/runtime@https://codeload.github.com/lihs-ie/cloudflare-workers-hs-runtime/tar.gz/6f062f338c0a8173043211726fb78c24f96abbf8": true
+  esbuild: true
+  workerd: true
+
+minimumReleaseAgeExclude:
+  - "wrangler@4.133.0"

@@ -4,21 +4,14 @@ import { ArticleIndex } from "@shared/components/templates/article";
 import {
   createTableOfContents,
   findBySlug,
-  searchAllSlugs,
 } from "@/actions/article";
 import { incrementViewCount } from "@/actions/view";
 
-export const revalidate = 3600;
+export const dynamic = "force-dynamic";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
-
-export async function generateStaticParams() {
-  const slugs = await searchAllSlugs();
-
-  return slugs.map((slug) => ({ slug }));
-}
 
 export default async function ArticleDetailPage(props: Props) {
   const params = await props.params;
