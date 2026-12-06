@@ -1,5 +1,5 @@
 allowBuilds:
-  "@cloudflare-workers-hs/runtime@https://codeload.github.com/lihs-ie/cloudflare-workers-hs-runtime/tar.gz/5fa280bf928eb834d5815c6d560db8e473c64bb7": true
+  "@cloudflare-workers-hs/runtime@https://codeload.github.com/lihs-ie/cloudflare-workers-hs-runtime/tar.gz/6f062f338c0a8173043211726fb78c24f96abbf8": true
   esbuild: true
   workerd: true
 
