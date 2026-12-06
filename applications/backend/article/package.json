@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.4.2",
+  "packageManager": "pnpm@12.26.0",
   "engines": {
     "node": ">=24"
   },
@@ -16,7 +16,7 @@
     "dry-run:dev": "bash scripts/dry-run-dev.sh"
   },
   "dependencies": {
-    "@cloudflare-workers-hs/runtime": "github:lihs-ie/cloudflare-workers-hs-runtime#5fa280bf928eb834d5815c6d560db8e473c64bb7"
+    "@cloudflare-workers-hs/runtime": "github:lihs-ie/cloudflare-workers-hs-runtime#6f062f338c0a8173043211726fb78c24f96abbf8"
   },
   "devDependencies": {
     "typescript": "7.0.2",
